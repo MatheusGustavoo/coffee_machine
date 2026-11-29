@@ -8,7 +8,7 @@ class LoginRequest(BaseModel):
     senha: str
 
 
-class LoginResponse:
+class LoginResponse(BaseModel):
     token: str
 
 
@@ -24,7 +24,7 @@ class EstoqueResponse(BaseModel):
 
 
 class ReabastecerRequest(BaseModel):
-    item: Literal["agua", "cafe", "leite", "chocolate", "acucar", "copos"] #até achar outra lista em outro arquivo
+    item: Literal["agua", "cafe", "leite", "chocolate", "acucar", "copo"] #até achar outra lista em outro arquivo
     quantidade: int = Field(gt=0)
 
 

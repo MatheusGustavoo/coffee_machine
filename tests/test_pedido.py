@@ -1,33 +1,198 @@
-import pytest
+from decimal import Decimal
 
-from src.DTO.pedido_dto import PedidoRequest
-from src.services.Pedido import Pedido
+import pytest
+from sqlalchemy import select
+
+from src.dto.pedido_dto import PedidoRequest
+from src.excessoes.excessoes import (
+    CreditoInsuficienteError,
+    MaquinaIndisponivelError,
+    MaquinaOcupadaError,
+    PedidoNaoCancelavelError,
+    PedidoNaoEncontradoError,
+    ProdutoIndisponivelError,
+    ProdutoNaoEncontradoError,
+)
+from src.models.estoque_model import Estoque as EstoqueModel
+from src.models.maquina_model import EstadoMaquina
+from src.repository.produto_repository import ProdutoRepository
+from src.services.pedido_service import Pedido, PedidoService
 
 
 @pytest.mark.integration
-def test_pedido_consome_estoque_e_calcula_preco(estoque) -> None:
-    pedido = Pedido(estoque)
-    # produto_id 4 = Cappuccino (ordem do cardápio)
-    pedido_request = PedidoRequest(produto_id=4, acucar=0)
+def test_pedido_consome_estoque_e_calcula_preco(db, estoque) -> None:
+    pedido = Pedido(estoque, ProdutoRepository(db))
+    pedido_request = PedidoRequest(produto_id=4, acucar=2)
 
     pedido.incluir_item(pedido_request)
 
-    assert pedido.get_valor_total() == 6.50
+    assert pedido.get_valor_total() == Decimal("6.50")
     produtos = estoque.listar_produtos()
-    assert produtos["agua"].get_quantidade() == 1960
-    assert produtos["cafe"].get_quantidade() == 492
-    assert produtos["leite"].get_quantidade() == 900
-    assert produtos["chocolate"].get_quantidade() == 395
-    assert produtos["acucar"].get_quantidade() == 300
-    assert produtos["copo"].get_quantidade() == 49
+    assert produtos["agua"].atual == 1960
+    assert produtos["cafe"].atual == 492
+    assert produtos["leite"].atual == 900
+    assert produtos["chocolate"].atual == 395
+    assert produtos["acucar"].atual == 290
+    assert produtos["copo"].atual == 49
 
 
-def test_pedido_invalido_levanta_erro_sem_consumir_estoque(estoque) -> None:
-    pedido = Pedido(estoque)
+def test_pedido_invalido_levanta_erro_sem_consumir_estoque(db, estoque) -> None:
+    pedido = Pedido(estoque, ProdutoRepository(db))
     pedido_request = PedidoRequest(produto_id=99, acucar=0)
 
-    with pytest.raises(ValueError, match="Erro ao incluir item"):
+    with pytest.raises(ProdutoNaoEncontradoError):
         pedido.incluir_item(pedido_request)
 
-    assert pedido.get_valor_total() == 0.0
-    assert estoque.listar_produtos()["agua"].get_quantidade() == 2000
+    assert pedido.get_valor_total() == Decimal("0.00")
+    assert estoque.listar_produtos()["agua"].atual == 2000
+
+
+def test_pedido_nasce_em_preparo(db, estoque) -> None:
+    pedido = Pedido(estoque, ProdutoRepository(db))
+
+    pedido.incluir_item(PedidoRequest(produto_id=1, acucar=0))
+
+    assert pedido.get_itens_pedido()[0].nome == "Café expresso"
+
+
+CAFE_EXPRESSO = 1
+CAPPUCCINO = 4
+CHOCOLATE_QUENTE = 5
+
+
+def saldo(db) -> dict[str, int]:
+    return {e.item: e.atual for e in db.scalars(select(EstoqueModel))}
+
+
+def test_service_criar_pedido_do_fluxo_do_enunciado(db, registro, com_credito) -> None:
+    com_credito("10.00")
+
+    resposta = PedidoService(db).criar_pedido(PedidoRequest(produto_id=CAPPUCCINO, acucar=2))
+
+    assert resposta.id == 1
+    assert resposta.produto == "Cappuccino"
+    assert resposta.acucar == 2
+    assert resposta.status == "EM_PREPARO"
+    assert resposta.preco == Decimal("6.50")
+    assert resposta.credito_restante == Decimal("3.50")
+    assert registro.estado == EstadoMaquina.PREPARANDO
+    assert saldo(db) == {
+        "agua": 1960,
+        "cafe": 492,
+        "leite": 900,
+        "chocolate": 395,
+        "acucar": 290,
+        "copo": 49,
+    }
+
+
+def test_novo_pedido_durante_preparo_e_recusado(db, com_credito) -> None:
+    com_credito("20.00")
+    PedidoService(db).criar_pedido(PedidoRequest(produto_id=CAPPUCCINO, acucar=0))
+
+    with pytest.raises(MaquinaOcupadaError):
+        PedidoService(db).criar_pedido(PedidoRequest(produto_id=CAFE_EXPRESSO, acucar=0))
+
+
+def test_pedido_conclui_apos_o_tempo_de_preparo(db, registro, com_credito, concluir_preparo) -> None:
+    com_credito("10.00")
+    pedido = PedidoService(db).criar_pedido(PedidoRequest(produto_id=CAPPUCCINO, acucar=0))
+
+    assert PedidoService(db).obter_pedido(pedido.id).status == "EM_PREPARO"
+
+    concluir_preparo()
+
+    assert PedidoService(db).obter_pedido(pedido.id).status == "CONCLUIDO"
+    assert registro.estado == EstadoMaquina.PRONTA
+
+
+def test_credito_que_sobra_fica_para_novo_pedido(db, com_credito, concluir_preparo) -> None:
+    com_credito("10.00")
+    PedidoService(db).criar_pedido(PedidoRequest(produto_id=CAFE_EXPRESSO, acucar=0))
+    concluir_preparo()
+
+    resposta = PedidoService(db).criar_pedido(PedidoRequest(produto_id=CAFE_EXPRESSO, acucar=0))
+
+    assert resposta.credito_restante == Decimal("2.00")
+
+
+def test_credito_insuficiente_nao_altera_estado_nem_estoque(db, registro, com_credito) -> None:
+    com_credito("5.00")
+
+    with pytest.raises(CreditoInsuficienteError, match=r"R\$ 5,00 não cobre o preço de R\$ 7,00"):
+        PedidoService(db).criar_pedido(PedidoRequest(produto_id=CHOCOLATE_QUENTE, acucar=0))
+
+    assert registro.credito == Decimal("5.00")
+    assert registro.estado == EstadoMaquina.PRONTA
+    assert saldo(db)["agua"] == 2000
+
+
+def test_service_produto_inexistente(db) -> None:
+    with pytest.raises(ProdutoNaoEncontradoError):
+        PedidoService(db).criar_pedido(PedidoRequest(produto_id=99, acucar=0))
+
+
+def test_estoque_insuficiente_nao_debita_credito(db, registro, com_credito) -> None:
+    com_credito("10.00")
+    copo = db.scalars(select(EstoqueModel).where(EstoqueModel.item == "copo")).one()
+    copo.atual = 0
+    db.commit()
+
+    with pytest.raises(ProdutoIndisponivelError, match="copo"):
+        PedidoService(db).criar_pedido(PedidoRequest(produto_id=CAFE_EXPRESSO, acucar=0))
+
+    assert registro.credito == Decimal("10.00")
+    assert registro.estado == EstadoMaquina.PRONTA
+    assert saldo(db)["agua"] == 2000
+
+
+def test_acucar_consome_cinco_gramas_por_porcao(db, com_credito) -> None:
+    com_credito("10.00")
+
+    PedidoService(db).criar_pedido(PedidoRequest(produto_id=CAFE_EXPRESSO, acucar=3))
+
+    assert saldo(db)["acucar"] == 285
+
+
+@pytest.mark.parametrize(
+    "estado", [EstadoMaquina.MANUTENCAO, EstadoMaquina.AGUARDANDO_LIMPEZA]
+)
+def test_pedido_bloqueado_em_manutencao_ou_aguardando_limpeza(
+    db, registro, com_credito, estado
+) -> None:
+    com_credito("10.00")
+    registro.estado = estado
+    db.commit()
+
+    with pytest.raises(MaquinaIndisponivelError):
+        PedidoService(db).criar_pedido(PedidoRequest(produto_id=CAFE_EXPRESSO, acucar=0))
+
+
+def test_cancelar_devolve_credito_sem_repor_estoque(db, registro, com_credito) -> None:
+    com_credito("10.00")
+    pedido = PedidoService(db).criar_pedido(PedidoRequest(produto_id=CAPPUCCINO, acucar=0))
+
+    resposta = PedidoService(db).cancelar_pedido(pedido.id)
+
+    assert resposta.status == "CANCELADO"
+    assert registro.credito == Decimal("10.00")
+    assert registro.estado == EstadoMaquina.PRONTA
+    assert saldo(db)["agua"] == 1960
+
+
+def test_cancelar_pedido_concluido_e_recusado(db, com_credito, concluir_preparo) -> None:
+    com_credito("10.00")
+    pedido = PedidoService(db).criar_pedido(PedidoRequest(produto_id=CAFE_EXPRESSO, acucar=0))
+    concluir_preparo()
+
+    with pytest.raises(PedidoNaoCancelavelError):
+        PedidoService(db).cancelar_pedido(pedido.id)
+
+
+def test_pedido_inexistente(db) -> None:
+    service = PedidoService(db)
+
+    with pytest.raises(PedidoNaoEncontradoError):
+        service.obter_pedido(99)
+    with pytest.raises(PedidoNaoEncontradoError):
+        service.cancelar_pedido(99)

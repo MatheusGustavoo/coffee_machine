@@ -67,24 +67,17 @@ uv run pytest -m integration --no-cov
 ```text
 main.py
 └── FastAPI
-    └── routes/produtos.py 
+    └── routes/produtos_route.py
 
-Domínio (Python, em memória)
-├── Catalogo/
-│   ├── Bebida.py
-│   └── CatalogoBebidas.py (catálogo e fábrica)
-├── DTO/
-│   └── pedido_dto.py
-├── Estoque/ (produtos e regras de quantidade)
-├── services/
-│   ├── Credito.py
-│   ├── Pedido.py
-│   └── Maquina.py
-└── Excessoes/
+Regras de negócio
+├── services/ (auth, crédito, estoque, máquina, pedido, produto e relatório)
+├── dto/ (contratos de entrada e saída da API)
+└── excessoes/ (erros de domínio com código HTTP e handlers)
 
-Persistência preparada
-├── database/ (Base, engine, sessão e ponto de inicialização)
-└── models/ (Produto, Pedido, Estoque e Maquina)
+Persistência
+├── repository/ (consultas e gravações)
+├── models/ (Produto, Pedido, Estoque e Maquina)
+└── database/ (Base, engine, sessão, transação e seed inicial)
 ```
 
 ### API e fluxo da aplicação
@@ -95,38 +88,41 @@ não lista o catálogo. Os módulos de rotas de crédito, pedidos, operador, sta
 e troco contêm declarações incompletas e não são incluídos na aplicação.
 Assim, esses caminhos não fazem parte da API servida atualmente.
 
-As camadas de domínio são classes Python e operam em memória:
+A regra de negócio fica nos services, que usam os repositories para ler e
+gravar no banco. Cada operação roda dentro de `database/transacao.py`, que faz
+commit no fim ou rollback em caso de erro. Os services registram eventos com
+`logging`, sem `print`.
 
-- `CatalogoBebidas` mantém as bebidas e permite busca e alteração de preço;
-  `BebidaFactory` cria cópias de uma bebida do catálogo, inclusive com a
-  quantidade de açúcar informada. O catálogo inicial contém café expresso,
-  café longo, café com leite, cappuccino e chocolate quente.
-- `ProdutoEstoque` define quantidades, capacidades, consumo e reabastecimento.
-  Suas subclasses registram-se automaticamente, e `Estoque` instancia os tipos
-  registrados. O estoque inicial de cada item começa cheio.
-- `Credito` valida as denominações aceitas e o limite de R$ 50,00.
-- `Pedido` agrega itens, preço e estoque; `Maquina` reúne estado, crédito,
-  estoque, catálogo e operações de pedido/manutenção. Os estados são definidos
-  por enumerações.
-- Os DTOs em `src/DTO` representam os dados de pedido e seus itens.
+- `maquina_service.py` (`Maquina`): estados, conclusão do preparo pelo horário
+  previsto, limpeza obrigatória e manutenção (RN04, RN07, RN08).
+- `credito_service.py` (`Credito`, `CreditoService`): denominações, limite de
+  R$ 50,00, cobrança e troco (RN01, RN03, RN05, RN06).
+- `pedido_service.py` (`Pedido`, `PedidoService`): criar, consultar e cancelar
+  pedidos (RN02 a RN05).
+- `estoque_service.py` (`Estoque`, `EstoqueService`): consumo, disponibilidade,
+  alertas e reabastecimento (RN02, RN03, RN09).
+- `produto_service.py` (`ProdutoService`): cardápio com disponibilidade e
+  alteração de preço (RN10).
+- `relatorio_service.py`: vendas e faturamento por período (RN12).
+- `auth_service.py`: login e token do operador (RN11).
 
-Esses componentes não estão atualmente ligados às rotas expostas. As regras de
-negócio e os estados esperados estão descritos em
-[`docs/regras_negocio.md`](docs/regras_negocio.md), mas esse documento não
-implica que todas as regras estejam implementadas ou acessíveis pela API.
+Cada service marca com `# RNxx` as regras que cobre. O estado (crédito, estado
+da máquina, estoque e pedidos) fica sempre no banco.
+
+As rotas ainda não chamam os services. Os erros de domínio carregam o código
+HTTP e o identificador do PDF (por exemplo `MAQUINA_OCUPADA`, 409) e são
+convertidos por `excessoes/handlers.py`. As regras e os estados esperados estão
+descritos em [`docs/regras_negocio.md`](docs/regras_negocio.md).
 
 ### Persistência
 
-O projeto prepara PostgreSQL 16 por Docker Compose, conexão via SQLAlchemy e
-modelos declarativos para produto, pedido, estoque e máquina. As colunas de
-valores monetários dos modelos usam `Numeric(10, 2)`/`Decimal`; os objetos de
-domínio do catálogo e crédito usam valores numéricos Python em memória. As
-variáveis de conexão estão exemplificadas em `.env.example`.
-
-A persistência ainda não está conectada aos serviços ou às rotas; não há
-criação automática do esquema nem migrações configuradas. Os modelos são,
-portanto, uma estrutura de persistência preparada, não a fonte de estado usada
-pela API atual.
+PostgreSQL 16 por Docker Compose, acesso via SQLAlchemy e modelos declarativos
+para produto, pedido, estoque e máquina. Valores monetários usam
+`Numeric(10, 2)`/`Decimal`. O estado da máquina, o crédito, o estoque e os
+pedidos ficam no banco e sobrevivem a uma reinicialização. As tabelas e os
+dados iniciais são criados por `python -m src.database.init_db`. As variáveis
+de conexão e as credenciais do operador (`OPERADOR_USUARIO` e `OPERADOR_SENHA`)
+estão exemplificadas em `.env.example`.
 
 ## Decisões técnicas e histórico
 
@@ -134,22 +130,36 @@ pela API atual.
   pedido e máquina ficam em módulos próprios. O histórico inclui a criação da
   máquina e do estoque (`15c6abc`, `8809833`) e a reorganização das rotas
   (`ea84bf1`).
-- **Registro de produtos de estoque:** subclasses de `ProdutoEstoque` são
-  descobertas pelo registro da classe base, evitando manter uma lista separada
-  de classes no construtor do estoque (`8c3eb51`).
-- **DTOs para pedidos:** os itens e pedidos têm estruturas de transferência
-  próprias (`b53c3bc`), separadas das classes de domínio.
-- **PostgreSQL e SQLAlchemy para persistência:** foram adicionados modelos
-  relacionais (`98b0ab1`) e a configuração de conexão está preparada para
-  variáveis de ambiente e execução local em contêiner. Essa escolha ainda não
-  foi integrada ao fluxo da aplicação.
-- **Testes automatizados com pytest:** a suíte contém testes unitários de
-  domínio e teste de integração da aplicação ASGI; a configuração acompanha a
-  cobertura de módulos selecionados e estabelece o mínimo de 75%
-  (`7a1d091`).
+- **Repository:** o acesso ao banco fica isolado em `repository/`, sem regra de
+  negócio, e os services controlam a transação.
+- **DTOs na borda da API:** as estruturas de transferência ficam separadas dos
+  modelos do banco (`b53c3bc`).
+- **PostgreSQL e SQLAlchemy para persistência:** modelos relacionais
+  (`98b0ab1`), com estado, crédito, estoque e pedidos no banco.
+- **Conclusão do preparo sem timer:** o pedido guarda o horário previsto de
+  término e o status é calculado nas consultas, como sugere o PDF (RN04).
+- **Testes automatizados com pytest:** os testes dos services rodam contra um
+  SQLite em memória; a cobertura mínima é de 75% (`7a1d091`).
 - **Trunk Based Development:** o README anterior registra a transição de
   GitFlow para Trunk Based, motivada pela facilidade de integração. O histórico
   recente está na branch principal `main`.
+
+## Padrão de projeto: Repository
+
+**Problema:** o acesso ao banco (sessão, consultas SQL) ficava misturado com as
+regras de negócio, o que dificultaria testar as regras e trocar a forma de
+armazenamento.
+
+**Padrão:** Repository (Fowler, *Patterns of Enterprise Application
+Architecture*), com um repository por entidade (`ProdutoRepository`,
+`EstoqueRepository`, `MaquinaRepository` e `PedidoRepository`). Os services
+chamam métodos como `buscar_por_id` e `listar` e não conhecem o SQLAlchemy.
+
+**Benefícios:** as regras ficam isoladas do banco, as consultas ficam em um só
+lugar e os services podem ser testados com um banco em memória.
+
+**Custos:** mais arquivos e uma camada a mais, e alguns métodos são só
+repasses de uma consulta simples.
 
 O diagrama de ideias da arquitetura está disponível no
 [tldraw](https://www.tldraw.com/f/OXgSun1dadWqt3JxqSMQL?d=v-49.294.1733.1617.page).

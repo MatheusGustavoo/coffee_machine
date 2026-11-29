@@ -3,7 +3,7 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from src.models.pedido import Pedido, StatusPedido
+from src.models.pedido_model import Pedido, StatusPedido
 
 
 class PedidoRepository:
@@ -23,5 +23,5 @@ class PedidoRepository:
         return self.db.scalars(stmt).first()
 
     def listar_por_periodo(self, inicio: datetime, fim: datetime) -> list[Pedido]:
-        stmt = select(Pedido).where(Pedido.criado_em >= inicio, Pedido.criado_em < fim)
+        stmt = select(Pedido).where(Pedido.criado_em >= inicio, Pedido.criado_em <= fim)
         return list(self.db.scalars(stmt))

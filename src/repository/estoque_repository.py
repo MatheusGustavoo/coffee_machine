@@ -1,7 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from src.models.estoque import Estoque
+from src.models.estoque_model import Estoque
 
 
 class EstoqueRepository:

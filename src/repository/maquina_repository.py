@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 
-from src.models.maquina import Maquina
+from src.models.maquina_model import Maquina
 
 ID_MAQUINA = 1
 

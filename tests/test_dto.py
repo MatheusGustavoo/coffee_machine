@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from src.DTO.pedido_dto import PedidoRequest
+from src.dto.pedido_dto import PedidoRequest
 
 
 def test_criar_dto_de_pedido_valido() -> None:

@@ -5,10 +5,10 @@ from sqlalchemy.orm import Session
 
 from src.database.base import Base
 from src.database.connection import SessionLocal, engine
-from src.models.estoque import Estoque, TipoMedida
-from src.models.maquina import EstadoMaquina, Maquina
-from src.models.pedido import Pedido  
-from src.models.produto import Produto
+from src.models.estoque_model import Estoque, TipoMedida
+from src.models.maquina_model import EstadoMaquina, Maquina
+from src.models.pedido_model import Pedido  
+from src.models.produto_model import Produto
 
 PRODUTOS = [
     dict(nome="Café expresso", preco=Decimal("4.00"), tempo_preparo_s=5,
@@ -29,7 +29,7 @@ ESTOQUE = [
     ("leite", TipoMedida.ML, 1000, 200),
     ("chocolate", TipoMedida.G, 400, 80),
     ("acucar", TipoMedida.G, 300, 60),
-    ("copos", TipoMedida.UNIDADE, 50, 10),
+    ("copo", TipoMedida.UNIDADE, 50, 10),
 ]
 
 

@@ -24,20 +24,19 @@ test = [
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "--cov --cov-report=term-missing"
+filterwarnings = [
+    "ignore:Dialect sqlite.*Decimal:sqlalchemy.exc.SAWarning",
+]
 markers = [
     "integration: tests that exercise multiple application components",
 ]
 
 [tool.coverage.run]
-source = [
-    "src.Catalogo.Bebida",
-    "src.Catalogo.CatalogoBebidas",
-    "src.DTO.pedido_dto",
-    "src.Estoque.Estoque",
-    "src.Estoque.ProdutoEstoque",
-    "src.routes.produtos",
-    "src.services.Credito",
-    "src.services.Pedido",
+source = ["src"]
+omit = [
+    "src/database/connection.py",
+    "src/database/init_db.py",
+    "src/routes/*",
 ]
 
 [tool.coverage.report]
