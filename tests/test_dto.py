@@ -25,3 +25,26 @@ def test_dto_rejeita_pedido_sem_campos_obrigatorios() -> None:
 def test_dto_rejeita_acucar_fora_do_intervalo(acucar: int) -> None:
     with pytest.raises(ValidationError):
         PedidoRequest(produto_id=1, acucar=acucar)
+
+
+def test_dinheiro_sai_como_numero_no_json() -> None:
+    from decimal import Decimal
+
+    from src.dto.credito_dto import CreditoResponse
+    from src.dto.produto_dto import ProdutoResponse
+
+    produto = ProdutoResponse(
+        id=4, nome="Cappuccino", preco=Decimal("6.50"), tempo_preparo_s=12, disponivel=True
+    )
+
+    assert produto.model_dump(mode="json")["preco"] == 6.5
+    assert CreditoResponse(credito=Decimal("3.50")).model_dump(mode="json") == {"credito": 3.5}
+
+
+def test_dinheiro_aceita_numero_no_json_de_entrada() -> None:
+    from decimal import Decimal
+
+    from src.dto.credito_dto import CreditoRequest
+
+    assert CreditoRequest.model_validate_json('{"valor": 0.5}').valor == Decimal("0.5")
+    assert CreditoRequest.model_validate_json('{"valor": 10.00}').valor == Decimal("10")

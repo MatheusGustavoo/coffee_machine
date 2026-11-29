@@ -1,17 +1,22 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+
+from src.dto.pedido_dto import PedidoResponse, PedidoRequest, PedidoStatusResponse
+from src.services.pedido_service import PedidoService
+from src.database.connection import get_db
 
 pedidos_router = APIRouter(prefix="/pedidos", tags=["pedidos"])
 
-@pedidos_router.post("/")
-async def criar_pedido():
-    return
+@pedidos_router.post("", status_code=201, response_model=PedidoResponse)
+def criar_pedido(request: PedidoRequest, db: Session = Depends(get_db)):
+    return PedidoService(db).criar_pedido(request)
 
-@pedidos_router.get("/{id}")
-async def obter_pedido(id: int):
-    return
+@pedidos_router.get("/{id}", response_model=PedidoStatusResponse)
+def consultar_pedido(id: int, db: Session = Depends(get_db)):
+    return PedidoService(db).consultar_pedido(id)
 
-@pedidos_router.post("/{id}/cancelar")
-async def cancelar_pedido(id: int):
-    return
+@pedidos_router.post("/{id}/cancelar", response_model=PedidoStatusResponse)
+def cancelar_pedido(id: int, db: Session = Depends(get_db)):
+    return PedidoService(db).cancelar_pedido(id)
 
 

@@ -1,31 +1,67 @@
-from fastapi import APIRouter
+from datetime import date
+
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+
+from src.database.connection import get_db
+from src.dto.operador_dto import (
+    AlterarPrecoRequest,
+    EstoqueResponse,
+    LoginRequest,
+    LoginResponse,
+    ManutencaoRequest,
+    ReabastecerRequest,
+    ReservatorioResponse,
+)
+from src.dto.produto_dto import ProdutoResponse
+from src.dto.relatorio_dto import RelatorioResponse
+from src.dto.status_dto import StatusResponse
+from src.routes.seguranca import exigir_operador
+from src.services.auth_service import AuthService
+from src.services.estoque_service import EstoqueService
+from src.services.maquina_service import Maquina
+from src.services.produto_service import ProdutoService
+from src.services.relatorio_service import RelatorioService
 
 operador_router = APIRouter(prefix="/operador", tags=["operador"])
 
-@operador_router.post("/login")
-async def autenticar_operador():
-    return
+protegido = [Depends(exigir_operador)]
 
-@operador_router.get("/estoque")
-async def mostrar_estoque():
-    return
 
-@operador_router.post("/estoque/reabastecer")
-async def repor_ingrediente():
-    return
+@operador_router.post("/login", response_model=LoginResponse)
+def autenticar_operador(request: LoginRequest):
+    return AuthService().login(request)
 
-@operador_router.put("/produtos/{id}/preco")
-async def alterar_preco(id: int):
-    return
 
-@operador_router.post("/manutencao")
-async def modo_manutencao():
-    return
+@operador_router.get("/estoque", response_model=EstoqueResponse, dependencies=protegido)
+def mostrar_estoque(db: Session = Depends(get_db)):
+    return EstoqueService(db).listar_estoque()
 
-@operador_router.post("/limpeza")
-async def registrar_limpeza():
-    return
 
-@operador_router.get("/relatorio")
-async def gerar_relatorio():
-    return
+@operador_router.post(
+    "/estoque/reabastecer", response_model=ReservatorioResponse, dependencies=protegido
+)
+def repor_ingrediente(request: ReabastecerRequest, db: Session = Depends(get_db)):
+    return EstoqueService(db).reabastecer_estoque(request.item, request.quantidade)
+
+
+@operador_router.put(
+    "/produtos/{id}/preco", response_model=ProdutoResponse, dependencies=protegido
+)
+def alterar_preco(id: int, request: AlterarPrecoRequest, db: Session = Depends(get_db)):
+    return ProdutoService(db).atualizar_preco_por_id(id, request.preco)
+
+
+@operador_router.post("/manutencao", response_model=StatusResponse, dependencies=protegido)
+def modo_manutencao(request: ManutencaoRequest, db: Session = Depends(get_db)):
+    return Maquina.atualizada(db).alterar_manutencao(request.ativar)
+
+
+@operador_router.post("/limpeza", response_model=StatusResponse, dependencies=protegido)
+def registrar_limpeza(db: Session = Depends(get_db)):
+    return Maquina.atualizada(db).registrar_limpeza()
+
+
+@operador_router.get("/relatorio", response_model=RelatorioResponse, dependencies=protegido)
+def gerar_relatorio(inicio: date, fim: date, db: Session = Depends(get_db)):
+    return RelatorioService(db).gerar(inicio, fim)

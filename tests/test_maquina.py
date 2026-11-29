@@ -96,3 +96,32 @@ def test_trigesimo_preparo_exige_limpeza(db, registro, com_credito, concluir_pre
 
     assert Maquina.atualizada(db).status().estado == "AGUARDANDO_LIMPEZA"
     assert registro.preparos_desde_limpeza == 30
+
+
+def test_vigesimo_nono_preparo_ainda_nao_exige_limpeza(
+    db, registro, com_credito, concluir_preparo
+) -> None:
+    registro.preparos_desde_limpeza = 28
+    db.commit()
+    com_credito("10.00")
+    PedidoService(db).criar_pedido(PedidoRequest(produto_id=1, acucar=0))
+
+    concluir_preparo()
+
+    assert Maquina.atualizada(db).status().estado == "PRONTA"
+    assert registro.preparos_desde_limpeza == 29
+
+
+def test_limpeza_zera_o_contador_e_libera_pedidos(db, registro, com_credito) -> None:
+    registro.estado = EstadoMaquina.AGUARDANDO_LIMPEZA
+    registro.preparos_desde_limpeza = 30
+    db.commit()
+    maquina = Maquina.atualizada(db)
+    maquina.alterar_manutencao(True)
+    maquina.registrar_limpeza()
+    maquina.alterar_manutencao(False)
+    com_credito("5.00")
+
+    resposta = PedidoService(db).criar_pedido(PedidoRequest(produto_id=1, acucar=0))
+
+    assert resposta.status == "EM_PREPARO"

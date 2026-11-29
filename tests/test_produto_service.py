@@ -45,7 +45,7 @@ def test_bebida_fica_indisponivel_sem_ingrediente(db) -> None:
 
 
 def test_todas_ficam_indisponiveis_sem_copo(db) -> None:
-    definir_estoque(db, "copo", 0)
+    definir_estoque(db, "copos", 0)
 
     assert not any(p.disponivel for p in ProdutoService(db).listar_produtos())
 

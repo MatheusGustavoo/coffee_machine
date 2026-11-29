@@ -44,7 +44,7 @@ def test_verificar_disponibilidade_e_consumir_ingredientes(db, estoque) -> None:
     assert produtos["leite"].atual == 900
     assert produtos["chocolate"].atual == 395
     assert produtos["acucar"].atual == 290
-    assert produtos["copo"].atual == 49
+    assert produtos["copos"].atual == 49
 
 
 def test_indisponibilidade_quando_quantidade_excede_estoque(db, estoque) -> None:

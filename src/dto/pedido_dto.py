@@ -1,7 +1,7 @@
-from pydantic import BaseModel, Field
 
+from pydantic import BaseModel, Field
 from datetime import datetime
-from decimal import Decimal
+from src.dto.tipos import Dinheiro
 
 
 class PedidoRequest(BaseModel):
@@ -14,8 +14,8 @@ class PedidoResponse(BaseModel):
     produto: str
     acucar: int
     status: str
-    preco: Decimal
-    credito_restante: Decimal
+    preco: Dinheiro
+    credito_restante: Dinheiro
     previsao_termino: datetime
 
 class PedidoStatusResponse(BaseModel):

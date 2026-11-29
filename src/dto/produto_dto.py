@@ -1,11 +1,11 @@
 from pydantic import BaseModel
+from src.dto.tipos import Dinheiro
 
-from decimal import Decimal
 
 class ProdutoResponse(BaseModel):
     id: int
     nome: str
-    preco: Decimal
+    preco: Dinheiro
     tempo_preparo_s: int
     disponivel: bool
 

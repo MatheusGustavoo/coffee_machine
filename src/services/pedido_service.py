@@ -111,7 +111,7 @@ class PedidoService:
         return self._para_resposta(registro, pedido, credito)
 
     # RN04
-    def obter_pedido(self, id: int) -> PedidoStatusResponse:
+    def consultar_pedido(self, id: int) -> PedidoStatusResponse:
         Maquina.atualizada(self._db)
         return self._para_status(self._buscar_pedido(id))
 

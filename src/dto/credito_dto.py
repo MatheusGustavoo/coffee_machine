@@ -1,14 +1,13 @@
-from decimal import Decimal
-
 from pydantic import BaseModel, Field
+from src.dto.tipos import Dinheiro
 
 class CreditoRequest(BaseModel):
-    valor: Decimal = Field(gt=0)
+    valor: Dinheiro = Field(gt=0)
 
 class CreditoResponse(BaseModel):
-    credito: Decimal
+    credito: Dinheiro
 
 class TrocoResponse(BaseModel):
-    valor_devolvido: Decimal
-    credito: Decimal
+    valor_devolvido: Dinheiro
+    credito: Dinheiro
     

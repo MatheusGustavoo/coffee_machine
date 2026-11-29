@@ -29,7 +29,7 @@ ESTOQUE = [
     ("leite", TipoMedida.ML, 1000, 200),
     ("chocolate", TipoMedida.G, 400, 80),
     ("acucar", TipoMedida.G, 300, 60),
-    ("copo", TipoMedida.UNIDADE, 50, 10),
+    ("copos", TipoMedida.UNIDADE, 50, 10),
 ]
 
 

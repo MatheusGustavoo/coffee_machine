@@ -1,7 +1,7 @@
-from decimal import Decimal
+from pydantic import BaseModel, Field
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from src.dto.tipos import Dinheiro
 
 class LoginRequest(BaseModel):
     usuario: str
@@ -24,12 +24,12 @@ class EstoqueResponse(BaseModel):
 
 
 class ReabastecerRequest(BaseModel):
-    item: Literal["agua", "cafe", "leite", "chocolate", "acucar", "copo"] #até achar outra lista em outro arquivo
+    item: Literal["agua", "cafe", "leite", "chocolate", "acucar", "copos"] #até achar outra lista em outro arquivo
     quantidade: int = Field(gt=0)
 
 
 class AlterarPrecoRequest(BaseModel):
-    preco: Decimal = Field(gt=0)
+    preco: Dinheiro = Field(gt=0)
 
 
 class ManutencaoRequest(BaseModel):

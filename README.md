@@ -36,7 +36,8 @@ Copy-Item .env.example .env
 ```
 
 Defina `DB_USER`, `DB_PASSWORD` e `DB_NAME`. `DB_HOST` deve ser `127.0.0.1` e
-`DB_PORT` deve corresponder à porta local publicada.
+`DB_PORT` deve corresponder à porta local publicada. Defina também
+`OPERADOR_USUARIO` e `OPERADOR_SENHA`, o usuário e a senha fixos do operador (RN11).
 Depois, suba o serviço:
 
 ```powershell
@@ -45,7 +46,21 @@ docker compose up -d db
 
 O banco pode ser acessado localmente em `127.0.0.1:<DB_PORT>`; os dados são
 mantidos no volume Docker `coffee_machine_pgdata`.
+
+Crie as tabelas e os dados iniciais (cardápio, estoque cheio e máquina `PRONTA`):
+
+```powershell
+uv run python -m src.database.init_db
 ```
+
+### Usando a API pelo Swagger
+
+1. Abra <http://127.0.0.1:8000/docs>.
+2. Os endpoints públicos (`/produtos`, `/status`, `/credito`, `/troco`, `/pedidos`)
+   funcionam direto.
+3. Para o operador, chame `POST /operador/login` com o usuário e a senha do `.env`,
+   copie o `token` da resposta, clique em **Authorize** e cole o token.
+4. Os JSONs usam snake_case (por exemplo `{"produto_id": 4, "acucar": 2}`).
 
 ## Testes
 

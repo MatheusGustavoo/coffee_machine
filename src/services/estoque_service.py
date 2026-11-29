@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 GRAMAS_POR_PORCAO_ACUCAR = 5
 ITEM_ACUCAR = "acucar"
-ITEM_COPO = "copo"
+ITEM_COPO = "copos"
 COPOS_POR_BEBIDA = 1
 
 CAMPOS_DO_PRODUTO = {
@@ -117,7 +117,6 @@ class EstoqueService:
     def __init__(self, db: Session):
         self._db = db
 
-    # Níveis e alertas de nível baixo (seção Estoque do PDF)
     def listar_estoque(self) -> EstoqueResponse:
         return Estoque(self._db).listar_estoque()
 

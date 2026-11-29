@@ -1,15 +1,15 @@
-from decimal import Decimal
 
 from pydantic import BaseModel
+from src.dto.tipos import Dinheiro
 
 
 class RelatorioBebida(BaseModel):
     produto: str
     quantidade: int
-    faturamento: Decimal
+    faturamento: Dinheiro
 
 
 class RelatorioResponse(BaseModel):
     quantidade_total: int
-    faturamento_total: Decimal
+    faturamento_total: Dinheiro
     por_bebida: list[RelatorioBebida]
