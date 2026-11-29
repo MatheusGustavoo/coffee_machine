@@ -27,40 +27,29 @@ operador_router = APIRouter(prefix="/operador", tags=["operador"])
 
 protegido = [Depends(exigir_operador)]
 
-
 @operador_router.post("/login", response_model=LoginResponse)
 def autenticar_operador(request: LoginRequest):
     return AuthService().login(request)
 
-
 @operador_router.get("/estoque", response_model=EstoqueResponse, dependencies=protegido)
-def mostrar_estoque(db: Session = Depends(get_db)):
+def mostrar_estoque(db:Session = Depends(get_db)):
     return EstoqueService(db).listar_estoque()
 
-
-@operador_router.post(
-    "/estoque/reabastecer", response_model=ReservatorioResponse, dependencies=protegido
-)
+@operador_router.post("/estoque/reabastecer", response_model=ReservatorioResponse, dependencies=protegido)
 def repor_ingrediente(request: ReabastecerRequest, db: Session = Depends(get_db)):
     return EstoqueService(db).reabastecer_estoque(request.item, request.quantidade)
 
-
-@operador_router.put(
-    "/produtos/{id}/preco", response_model=ProdutoResponse, dependencies=protegido
-)
+@operador_router.put("/produtos/{id}/preco", response_model=ProdutoResponse, dependencies=protegido)
 def alterar_preco(id: int, request: AlterarPrecoRequest, db: Session = Depends(get_db)):
-    return ProdutoService(db).atualizar_preco_por_id(id, request.preco)
-
+    return ProdutoService(db).atualizar_preco_por_id(id)
 
 @operador_router.post("/manutencao", response_model=StatusResponse, dependencies=protegido)
 def modo_manutencao(request: ManutencaoRequest, db: Session = Depends(get_db)):
     return Maquina.atualizada(db).alterar_manutencao(request.ativar)
 
-
 @operador_router.post("/limpeza", response_model=StatusResponse, dependencies=protegido)
 def registrar_limpeza(db: Session = Depends(get_db)):
     return Maquina.atualizada(db).registrar_limpeza()
-
 
 @operador_router.get("/relatorio", response_model=RelatorioResponse, dependencies=protegido)
 def gerar_relatorio(inicio: date, fim: date, db: Session = Depends(get_db)):
