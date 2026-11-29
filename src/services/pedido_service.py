@@ -65,7 +65,7 @@ class Pedido:
     # RN04
     def registrar(self, repositorio: PedidoRepository) -> PedidoModel:
         produto = self._itens_pedido[0]
-        agora = datetime.now()
+        agora = datetime.now().replace(microsecond=0)
         return repositorio.criar(
             PedidoModel(
                 produto_id=produto.id,

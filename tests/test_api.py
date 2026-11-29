@@ -295,3 +295,14 @@ def test_credito_acima_de_cinquenta_reais_e_recusado(cliente) -> None:
 
     assert resposta.status_code == 409
     assert resposta.json()["erro"] == "LIMITE_CREDITO_EXCEDIDO"
+
+
+@pytest.mark.integration
+def test_previsao_de_termino_no_formato_do_enunciado(cliente) -> None:
+    import re
+
+    cliente.post("/credito", json={"valor": 10.00})
+
+    resposta = cliente.post("/pedidos", json={"produto_id": 4, "acucar": 0})
+
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}", resposta.json()["previsao_termino"])
