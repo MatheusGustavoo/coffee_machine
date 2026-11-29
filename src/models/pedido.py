@@ -9,7 +9,7 @@ from src.database.base import Base
 
 class StatusPedido(enum.Enum):
     EM_PREPARO = "EM_PREPARO"
-    PRONTO = "PRONTO"
+    CONCLUIDO = "CONCLUIDO"
     CANCELADO = "CANCELADO"
 
 class Pedido(Base):

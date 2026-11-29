@@ -31,7 +31,7 @@ class Pedido:
             self._itens_pedido.append(bebida)
             self._update_valor_total(bebida.preco, "adicionar")
             self._verificar_status(StatusPedido.EM_PREPARO)
-            self._status = StatusPedido.PRONTO
+            self._status = StatusPedido.CONCLUIDO
         except Exception as e:
             raise ValueError(f"Erro ao incluir item {pedido_request}: {e!s}")
 
