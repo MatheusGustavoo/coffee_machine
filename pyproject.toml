@@ -32,8 +32,7 @@ markers = [
 source = [
     "src.Catalogo.Bebida",
     "src.Catalogo.CatalogoBebidas",
-    "src.DTO.ItemDTO",
-    "src.DTO.PedidoDTO",
+    "src.DTO.pedido_dto",
     "src.Estoque.Estoque",
     "src.Estoque.ProdutoEstoque",
     "src.routes.produtos",

@@ -74,8 +74,7 @@ Domínio (Python, em memória)
 │   ├── Bebida.py
 │   └── CatalogoBebidas.py (catálogo e fábrica)
 ├── DTO/
-│   ├── ItemDTO.py
-│   └── PedidoDTO.py
+│   └── pedido_dto.py
 ├── Estoque/ (produtos e regras de quantidade)
 ├── services/
 │   ├── Credito.py

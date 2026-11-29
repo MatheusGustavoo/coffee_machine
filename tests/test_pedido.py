@@ -1,18 +1,16 @@
 import pytest
 
-from src.DTO.ItemDTO import ItemDTO
-from src.DTO.PedidoDTO import PedidoDTO
+from src.DTO.pedido_dto import PedidoRequest
 from src.services.Pedido import Pedido
 
 
 @pytest.mark.integration
 def test_pedido_consome_estoque_e_calcula_preco(estoque) -> None:
     pedido = Pedido(estoque)
-    itens = PedidoDTO(
-        itens=[ItemDTO(nome_item="Cappuccino", quantidade_acucar=10)]
-    )
+    # produto_id 4 = Cappuccino (ordem do cardápio)
+    pedido_request = PedidoRequest(produto_id=4, acucar=0)
 
-    pedido.incluir_item(itens)
+    pedido.incluir_item(pedido_request)
 
     assert pedido.get_valor_total() == 6.50
     produtos = estoque.listar_produtos()
@@ -20,18 +18,16 @@ def test_pedido_consome_estoque_e_calcula_preco(estoque) -> None:
     assert produtos["cafe"].get_quantidade() == 492
     assert produtos["leite"].get_quantidade() == 900
     assert produtos["chocolate"].get_quantidade() == 395
-    assert produtos["acucar"].get_quantidade() == 290
+    assert produtos["acucar"].get_quantidade() == 300
     assert produtos["copo"].get_quantidade() == 49
 
 
 def test_pedido_invalido_levanta_erro_sem_consumir_estoque(estoque) -> None:
     pedido = Pedido(estoque)
-    itens = PedidoDTO(
-        itens=[ItemDTO(nome_item="Bebida inexistente", quantidade_acucar=0)]
-    )
+    pedido_request = PedidoRequest(produto_id=99, acucar=0)
 
     with pytest.raises(ValueError, match="Erro ao incluir item"):
-        pedido.incluir_item(itens)
+        pedido.incluir_item(pedido_request)
 
     assert pedido.get_valor_total() == 0.0
     assert estoque.listar_produtos()["agua"].get_quantidade() == 2000

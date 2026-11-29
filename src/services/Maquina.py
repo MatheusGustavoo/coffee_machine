@@ -1,6 +1,7 @@
 import enum
 
-from src.DTO.PedidoDTO import PedidoDTO
+from src.Catalogo.CatalogoBebidas import CatalogoBebidas, catalogo
+from src.DTO.pedido_dto import PedidoRequest
 from src.Estoque.Estoque import Estoque
 from src.Excessoes.Excessoes import (
     MaquinaIndisponivelError,
@@ -38,7 +39,7 @@ class Maquina:
             f"Crédito: R${self._credito.disponivel:.2f}"
         )
 
-    def criar_pedido(self, itens_pedido: PedidoDTO):
+    def criar_pedido(self, pedido_request: PedidoRequest):
         if self._estado != Estado_Maquina.PRONTA:
             raise MaquinaIndisponivelError(
                 f"A máquina não está disponível para iniciar um pedido. Estado atual: {self._estado.value}"
@@ -47,7 +48,7 @@ class Maquina:
             pedido = Pedido(self._estoque)
             self._pedido_atual = pedido
             self.set_estado(Estado_Maquina.PREPARANDO)
-            pedido.incluir_item(itens_pedido)
+            pedido.incluir_item(pedido_request)
             self._credito.retirar_valor(pedido.get_valor_total())
 
             self.registrar_preparo_concluido()

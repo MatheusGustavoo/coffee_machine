@@ -1,7 +1,7 @@
 from src.Catalogo.Bebida import Bebida
-from src.Catalogo.CatalogoBebidas import fabrica_bebidas
+from src.Catalogo.CatalogoBebidas import catalogo, fabrica_bebidas
 from src.Estoque.Estoque import Estoque
-from src.DTO.PedidoDTO import PedidoDTO
+from src.DTO.pedido_dto import PedidoRequest
 from src.models.pedido import StatusPedido
 
 
@@ -18,21 +18,22 @@ class Pedido:
         self._status = StatusPedido.EM_PREPARO
         self._fabrica_bebidas = fabrica_bebidas
 
-    def incluir_item(self, itens_pedido: PedidoDTO):
-        for item in itens_pedido.itens:
-            try:
-                nome_produto = item.nome_item
-                quantidade_acucar = item.quantidade_acucar
-                bebida: Bebida = self._fabrica_bebidas.criar(
-                    nome_produto, quantidade_acucar
-                )
-                self._estoque.decrementar_quantidade(bebida, 1)
-                self._itens_pedido.append(bebida)
-                self._update_valor_total(bebida.preco, "adicionar")
-                self._verificar_status(StatusPedido.EM_PREPARO)
-                self._status = StatusPedido.PRONTO
-            except Exception as e:
-                raise ValueError(f"Erro ao incluir item {item}: {e!s}")
+    def incluir_item(self, pedido_request: PedidoRequest):
+        try:
+            bebidas = catalogo.listar()
+            if not 1 <= pedido_request.produto_id <= len(bebidas):
+                raise ValueError("Bebida inexistente.")
+            nome_produto = bebidas[pedido_request.produto_id - 1].nome
+            bebida: Bebida = self._fabrica_bebidas.criar(
+                nome_produto, pedido_request.acucar
+            )
+            self._estoque.decrementar_quantidade(bebida, 1)
+            self._itens_pedido.append(bebida)
+            self._update_valor_total(bebida.preco, "adicionar")
+            self._verificar_status(StatusPedido.EM_PREPARO)
+            self._status = StatusPedido.PRONTO
+        except Exception as e:
+            raise ValueError(f"Erro ao incluir item {pedido_request}: {e!s}")
 
     # def remover_item(self, item: ItemInterface):
     #     pass
