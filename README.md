@@ -82,7 +82,12 @@ uv run pytest -m integration --no-cov
 ```text
 main.py
 └── FastAPI
-    └── routes/produtos_route.py
+    ├── routes/produtos_route.py
+    ├── routes/status_route.py
+    ├── routes/credito_route.py
+    ├── routes/troco_route.py
+    ├── routes/pedidos_route.py
+    └── routes/operador_route.py
 
 Regras de negócio
 ├── services/ (auth, crédito, estoque, máquina, pedido, produto e relatório)
@@ -97,11 +102,22 @@ Persistência
 
 ### API e fluxo da aplicação
 
-`main.py` instancia o `FastAPI` e inclui somente `produtos_router`. Hoje,
-`GET /produtos/` responde com `{"mensagem": "Rota de produtos funcionando"}`;
-não lista o catálogo. Os módulos de rotas de crédito, pedidos, operador, status
-e troco contêm declarações incompletas e não são incluídos na aplicação.
-Assim, esses caminhos não fazem parte da API servida atualmente.
+`main.py` instancia o `FastAPI`, registra os handlers de erros e inclui os seis
+routers listados acima. As rotas chamam os services, que aplicam as regras de
+negócio e usam repositories para acessar o banco. Os caminhos abaixo estão
+disponíveis no app:
+
+| Caminho | Operações |
+| --- | --- |
+| `/produtos` | `GET` lista o catálogo e disponibilidade |
+| `/status` | `GET` consulta o estado da máquina |
+| `/credito` | `POST` adiciona crédito |
+| `/troco` | `POST` devolve o crédito disponível |
+| `/pedidos` | `POST` cria pedido; `GET /{id}` consulta; `POST /{id}/cancelar` cancela |
+| `/operador` | `POST /login`; rotas protegidas para estoque, reabastecimento, preço, manutenção, limpeza e relatório |
+
+Consulte `/docs` para os schemas de entrada e saída. As rotas do operador
+exigem o bearer token retornado pelo login.
 
 A regra de negócio fica nos services, que usam os repositories para ler e
 gravar no banco. Cada operação roda dentro de `database/transacao.py`, que faz
@@ -124,10 +140,10 @@ commit no fim ou rollback em caso de erro. Os services registram eventos com
 Cada service marca com `# RNxx` as regras que cobre. O estado (crédito, estado
 da máquina, estoque e pedidos) fica sempre no banco.
 
-As rotas ainda não chamam os services. Os erros de domínio carregam o código
-HTTP e o identificador do PDF (por exemplo `MAQUINA_OCUPADA`, 409) e são
-convertidos por `excessoes/handlers.py`. As regras e os estados esperados estão
-descritos em [`docs/regras_negocio.md`](docs/regras_negocio.md).
+Os erros de domínio carregam o código HTTP e o identificador do PDF (por
+exemplo `MAQUINA_OCUPADA`, 409) e são convertidos por
+`excessoes/handlers.py`. As regras e os estados esperados estão descritos em
+[`docs/regras_negocio.md`](docs/regras_negocio.md).
 
 ### Persistência
 
@@ -184,5 +200,6 @@ O diagrama de ideias da arquitetura está disponível no
 As regras funcionais detalhadas, incluindo estados da máquina, valores de
 crédito, pedidos, cancelamento, limpeza e manutenção, estão em
 [`docs/regras_negocio.md`](docs/regras_negocio.md). Esse arquivo descreve o
-comportamento esperado do produto; consulte a seção [Arquitetura](#arquitetura)
-para distinguir esse escopo do que está ligado e disponível no código atual.
+comportamento esperado do produto. A seção [Arquitetura](#arquitetura) resume
+os routers conectados à aplicação; consulte `/docs` para os contratos HTTP
+efetivamente expostos.

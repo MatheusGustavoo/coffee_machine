@@ -41,7 +41,7 @@ def repor_ingrediente(request: ReabastecerRequest, db: Session = Depends(get_db)
 
 @operador_router.put("/produtos/{id}/preco", response_model=ProdutoResponse, dependencies=protegido)
 def alterar_preco(id: int, request: AlterarPrecoRequest, db: Session = Depends(get_db)):
-    return ProdutoService(db).atualizar_preco_por_id(id)
+    return ProdutoService(db).atualizar_preco_por_id(id, request.preco)
 
 @operador_router.post("/manutencao", response_model=StatusResponse, dependencies=protegido)
 def modo_manutencao(request: ManutencaoRequest, db: Session = Depends(get_db)):
