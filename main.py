@@ -28,3 +28,23 @@ for router in (
     operador_router,
 ):
     app.include_router(router)
+
+_openapi_padrao = app.openapi
+
+
+def openapi_sem_422_automatico() -> dict:
+    """Remove o 422 que o FastAPI documenta para erros de validação.
+
+    A API responde esses erros com 400 (ver excessoes/handlers.py).
+    """
+    esquema = _openapi_padrao()
+    for operacoes in esquema["paths"].values():
+        for operacao in operacoes.values():
+            if operacao["responses"].get("422", {}).get("description") == "Validation Error":
+                del operacao["responses"]["422"]
+    for nome in ("HTTPValidationError", "ValidationError"):
+        esquema["components"]["schemas"].pop(nome, None)
+    return esquema
+
+
+app.openapi = openapi_sem_422_automatico
