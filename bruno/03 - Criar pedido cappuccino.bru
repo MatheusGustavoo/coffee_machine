@@ -1,0 +1,41 @@
+meta {
+  name: 03 - Criar pedido cappuccino
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/pedidos
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "produto_id": 4,
+    "acucar": 2
+  }
+}
+
+vars:post-response {
+  pedidoId: res.body.id
+}
+
+tests {
+  test("201 Created", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("pedido EM_PREPARO e crédito restante de 3,50", function () {
+    const pedido = res.getBody();
+    expect(pedido.produto).to.equal("Cappuccino");
+    expect(pedido.acucar).to.equal(2);
+    expect(pedido.status).to.equal("EM_PREPARO");
+    expect(pedido.preco).to.equal(6.5);
+    expect(pedido.credito_restante).to.equal(3.5);
+  });
+}
+
+docs {
+  Seção 5, passo 3. O id do pedido criado fica salvo em `pedidoId` para o passo 05.
+}

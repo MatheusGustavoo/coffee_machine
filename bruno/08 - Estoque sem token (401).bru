@@ -1,0 +1,22 @@
+meta {
+  name: 08 - Estoque sem token (401)
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/operador/estoque
+  body: none
+  auth: none
+}
+
+tests {
+  test("401 Unauthorized com erro NAO_AUTORIZADO", function () {
+    expect(res.getStatus()).to.equal(401);
+    expect(res.getBody().erro).to.equal("NAO_AUTORIZADO");
+  });
+}
+
+docs {
+  Seção 5, passo 8. Sem o header Authorization.
+}

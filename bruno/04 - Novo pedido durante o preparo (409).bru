@@ -1,0 +1,29 @@
+meta {
+  name: 04 - Novo pedido durante o preparo (409)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/pedidos
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "produto_id": 1,
+    "acucar": 0
+  }
+}
+
+tests {
+  test("409 Conflict com erro MAQUINA_OCUPADA", function () {
+    expect(res.getStatus()).to.equal(409);
+    expect(res.getBody().erro).to.equal("MAQUINA_OCUPADA");
+  });
+}
+
+docs {
+  Seção 5, passo 4. Precisa rodar em até 12 s depois do passo 03.
+}

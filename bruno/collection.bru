@@ -1,0 +1,17 @@
+docs {
+  # Máquina de café: fluxo da seção 5 do enunciado
+
+  Rode a pasta inteira, na ordem, com o banco recém-inicializado
+  (`uv run python -m src.database.init_db` em um banco vazio): estoque cheio,
+  crédito zero e máquina PRONTA.
+
+  1. Selecione o ambiente **local** e preencha `operadorUsuario` e
+     `operadorSenha` com os valores de `OPERADOR_USUARIO` e `OPERADOR_SENHA` do `.env`.
+  2. Clique com o botão direito na collection, **Run**.
+
+  O passo 05 espera 13 segundos antes de enviar (tempo de preparo do cappuccino),
+  então o passo 04 precisa rodar logo depois do 03 para dar o 409.
+
+  Os JSONs usam snake_case, como a API (`produto_id`, `credito_restante`,
+  `valor_devolvido`, `nivel_baixo`).
+}

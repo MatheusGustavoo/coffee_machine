@@ -1,0 +1,23 @@
+meta {
+  name: 07 - Pedir troco
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/troco
+  body: none
+  auth: none
+}
+
+tests {
+  test("200 OK devolvendo 3,50 e zerando o crédito", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().valor_devolvido).to.equal(3.5);
+    expect(res.getBody().credito).to.equal(0);
+  });
+}
+
+docs {
+  Seção 5, passo 7 (RN06).
+}

@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "Maquina de Cafe",
+  "type": "collection",
+  "ignore": ["node_modules", ".git"]
+}

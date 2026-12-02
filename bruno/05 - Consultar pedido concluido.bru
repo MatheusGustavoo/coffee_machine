@@ -1,0 +1,28 @@
+meta {
+  name: 05 - Consultar pedido concluido
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/pedidos/{{pedidoId}}
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  // Espera o tempo de preparo do cappuccino (12 s) com 1 s de folga.
+  await bru.sleep(13000);
+}
+
+tests {
+  test("200 OK com status CONCLUIDO", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().produto).to.equal("Cappuccino");
+    expect(res.getBody().status).to.equal("CONCLUIDO");
+  });
+}
+
+docs {
+  Seção 5, passo 5. Espera 13 s antes de enviar.
+}

@@ -1,0 +1,28 @@
+meta {
+  name: 02 - Inserir credito
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/credito
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "valor": 10.00
+  }
+}
+
+tests {
+  test("200 OK com crédito de 10,00", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().credito).to.equal(10);
+  });
+}
+
+docs {
+  Seção 5, passo 2. Valores aceitos: 0,50, 1, 2, 5, 10 e 20 (RN01).
+}

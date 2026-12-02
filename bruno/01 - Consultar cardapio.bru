@@ -1,0 +1,29 @@
+meta {
+  name: 01 - Consultar cardapio
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/produtos
+  body: none
+  auth: none
+}
+
+tests {
+  test("200 OK com as 5 bebidas", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.have.lengthOf(5);
+  });
+
+  test("cappuccino (id 4) custa 6,50 e está disponível", function () {
+    const cappuccino = res.getBody().find((p) => p.id === 4);
+    expect(cappuccino.nome).to.equal("Cappuccino");
+    expect(cappuccino.preco).to.equal(6.5);
+    expect(cappuccino.disponivel).to.equal(true);
+  });
+}
+
+docs {
+  Seção 5, passo 1. Cardápio com preço, tempo de preparo e disponibilidade.
+}

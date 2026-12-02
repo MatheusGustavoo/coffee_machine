@@ -1,0 +1,29 @@
+meta {
+  name: 06 - Pedido com credito insuficiente (402)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/pedidos
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "produto_id": 5,
+    "acucar": 0
+  }
+}
+
+tests {
+  test("402 Payment Required com erro CREDITO_INSUFICIENTE", function () {
+    expect(res.getStatus()).to.equal(402);
+    expect(res.getBody().erro).to.equal("CREDITO_INSUFICIENTE");
+  });
+}
+
+docs {
+  Seção 5, passo 6. Crédito de 3,50 não cobre o chocolate quente (7,00).
+}

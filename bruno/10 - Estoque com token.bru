@@ -1,0 +1,38 @@
+meta {
+  name: 10 - Estoque com token
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/operador/estoque
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("200 OK", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("estoque descontado do cappuccino com 2 porções de açúcar", function () {
+    const atual = {};
+    res.getBody().reservatorios.forEach((r) => (atual[r.item] = r.atual));
+    expect(atual).to.deep.equal({
+      agua: 1960,
+      cafe: 492,
+      leite: 900,
+      chocolate: 395,
+      acucar: 290,
+      copos: 49,
+    });
+  });
+}
+
+docs {
+  Seção 5, passo 9. Valores esperados partindo do estoque cheio.
+}

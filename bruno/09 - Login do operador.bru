@@ -1,0 +1,33 @@
+meta {
+  name: 09 - Login do operador
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/operador/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "usuario": "{{operadorUsuario}}",
+    "senha": "{{operadorSenha}}"
+  }
+}
+
+vars:post-response {
+  token: res.body.token
+}
+
+tests {
+  test("200 OK com token", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().token).to.be.a("string");
+  });
+}
+
+docs {
+  Obtém o token usado no passo 10 (RN11). Usuário e senha vêm do ambiente.
+}
