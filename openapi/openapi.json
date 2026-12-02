@@ -1,0 +1,1160 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "API da Máquina de Café",
+    "description": "Cardápio, crédito, pedidos e operação (estoque, manutenção, preço e relatório).",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/produtos": {
+      "get": {
+        "tags": [
+          "produtos"
+        ],
+        "summary": "Listar Produtos",
+        "operationId": "listar_produtos_produtos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProdutoResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Produtos Produtos Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/status": {
+      "get": {
+        "tags": [
+          "status"
+        ],
+        "summary": "Mostrar Status",
+        "operationId": "mostrar_status_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/credito": {
+      "post": {
+        "tags": [
+          "credito"
+        ],
+        "summary": "Inserir Credito",
+        "operationId": "inserir_credito_credito_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreditoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditoResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (DADOS_INVALIDOS, VALOR_CREDITO_INVALIDO, PRECO_INVALIDO, PERIODO_INVALIDO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual (MAQUINA_OCUPADA, ESTOQUE_INSUFICIENTE, LIMITE_CREDITO_EXCEDIDO, PEDIDO_NAO_CANCELAVEL, MANUTENCAO_INVALIDA)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/troco": {
+      "post": {
+        "tags": [
+          "troco"
+        ],
+        "summary": "Devolver Troco",
+        "operationId": "devolver_troco_troco_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrocoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pedidos": {
+      "post": {
+        "tags": [
+          "pedidos"
+        ],
+        "summary": "Criar Pedido",
+        "operationId": "criar_pedido_pedidos_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (DADOS_INVALIDOS, VALOR_CREDITO_INVALIDO, PRECO_INVALIDO, PERIODO_INVALIDO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Crédito insuficiente para o pedido (CREDITO_INSUFICIENTE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bebida ou pedido inexistente (PRODUTO_NAO_ENCONTRADO, PEDIDO_NAO_ENCONTRADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual (MAQUINA_OCUPADA, ESTOQUE_INSUFICIENTE, LIMITE_CREDITO_EXCEDIDO, PEDIDO_NAO_CANCELAVEL, MANUTENCAO_INVALIDA)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Máquina em manutenção ou aguardando limpeza (MAQUINA_INDISPONIVEL)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pedidos/{id}": {
+      "get": {
+        "tags": [
+          "pedidos"
+        ],
+        "summary": "Consultar Pedido",
+        "operationId": "consultar_pedido_pedidos__id__get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoStatusResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (DADOS_INVALIDOS, VALOR_CREDITO_INVALIDO, PRECO_INVALIDO, PERIODO_INVALIDO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bebida ou pedido inexistente (PRODUTO_NAO_ENCONTRADO, PEDIDO_NAO_ENCONTRADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pedidos/{id}/cancelar": {
+      "post": {
+        "tags": [
+          "pedidos"
+        ],
+        "summary": "Cancelar Pedido",
+        "operationId": "cancelar_pedido_pedidos__id__cancelar_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoStatusResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (DADOS_INVALIDOS, VALOR_CREDITO_INVALIDO, PRECO_INVALIDO, PERIODO_INVALIDO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bebida ou pedido inexistente (PRODUTO_NAO_ENCONTRADO, PEDIDO_NAO_ENCONTRADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual (MAQUINA_OCUPADA, ESTOQUE_INSUFICIENTE, LIMITE_CREDITO_EXCEDIDO, PEDIDO_NAO_CANCELAVEL, MANUTENCAO_INVALIDA)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/operador/login": {
+      "post": {
+        "tags": [
+          "operador"
+        ],
+        "summary": "Autenticar Operador",
+        "operationId": "autenticar_operador_operador_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (DADOS_INVALIDOS, VALOR_CREDITO_INVALIDO, PRECO_INVALIDO, PERIODO_INVALIDO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Operador sem token válido (NAO_AUTORIZADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/operador/estoque": {
+      "get": {
+        "tags": [
+          "operador"
+        ],
+        "summary": "Mostrar Estoque",
+        "operationId": "mostrar_estoque_operador_estoque_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstoqueResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Operador sem token válido (NAO_AUTORIZADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/operador/estoque/reabastecer": {
+      "post": {
+        "tags": [
+          "operador"
+        ],
+        "summary": "Repor Ingrediente",
+        "operationId": "repor_ingrediente_operador_estoque_reabastecer_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReabastecerRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservatorioResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (DADOS_INVALIDOS, VALOR_CREDITO_INVALIDO, PRECO_INVALIDO, PERIODO_INVALIDO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Operador sem token válido (NAO_AUTORIZADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Reabastecimento acima da capacidade (REABASTECIMENTO_EXCEDE_CAPACIDADE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Máquina em manutenção ou aguardando limpeza (MAQUINA_INDISPONIVEL)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/operador/produtos/{id}/preco": {
+      "put": {
+        "tags": [
+          "operador"
+        ],
+        "summary": "Alterar Preco",
+        "operationId": "alterar_preco_operador_produtos__id__preco_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlterarPrecoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProdutoResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (DADOS_INVALIDOS, VALOR_CREDITO_INVALIDO, PRECO_INVALIDO, PERIODO_INVALIDO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Operador sem token válido (NAO_AUTORIZADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bebida ou pedido inexistente (PRODUTO_NAO_ENCONTRADO, PEDIDO_NAO_ENCONTRADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/operador/manutencao": {
+      "post": {
+        "tags": [
+          "operador"
+        ],
+        "summary": "Modo Manutencao",
+        "operationId": "modo_manutencao_operador_manutencao_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManutencaoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (DADOS_INVALIDOS, VALOR_CREDITO_INVALIDO, PRECO_INVALIDO, PERIODO_INVALIDO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Operador sem token válido (NAO_AUTORIZADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual (MAQUINA_OCUPADA, ESTOQUE_INSUFICIENTE, LIMITE_CREDITO_EXCEDIDO, PEDIDO_NAO_CANCELAVEL, MANUTENCAO_INVALIDA)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/operador/limpeza": {
+      "post": {
+        "tags": [
+          "operador"
+        ],
+        "summary": "Registrar Limpeza",
+        "operationId": "registrar_limpeza_operador_limpeza_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Operador sem token válido (NAO_AUTORIZADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Máquina em manutenção ou aguardando limpeza (MAQUINA_INDISPONIVEL)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/operador/relatorio": {
+      "get": {
+        "tags": [
+          "operador"
+        ],
+        "summary": "Gerar Relatorio",
+        "operationId": "gerar_relatorio_operador_relatorio_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "inicio",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Inicio"
+            }
+          },
+          {
+            "name": "fim",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Fim"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RelatorioResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (DADOS_INVALIDOS, VALOR_CREDITO_INVALIDO, PRECO_INVALIDO, PERIODO_INVALIDO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Operador sem token válido (NAO_AUTORIZADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AlterarPrecoRequest": {
+        "properties": {
+          "preco": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              }
+            ],
+            "title": "Preco"
+          }
+        },
+        "type": "object",
+        "required": [
+          "preco"
+        ],
+        "title": "AlterarPrecoRequest"
+      },
+      "CreditoRequest": {
+        "properties": {
+          "valor": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              }
+            ],
+            "title": "Valor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "valor"
+        ],
+        "title": "CreditoRequest"
+      },
+      "CreditoResponse": {
+        "properties": {
+          "credito": {
+            "type": "number",
+            "title": "Credito"
+          }
+        },
+        "type": "object",
+        "required": [
+          "credito"
+        ],
+        "title": "CreditoResponse"
+      },
+      "ErroResponse": {
+        "properties": {
+          "erro": {
+            "type": "string",
+            "title": "Erro"
+          },
+          "mensagem": {
+            "type": "string",
+            "title": "Mensagem"
+          },
+          "detalhes": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detalhes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "erro",
+          "mensagem"
+        ],
+        "title": "ErroResponse"
+      },
+      "EstoqueResponse": {
+        "properties": {
+          "reservatorios": {
+            "items": {
+              "$ref": "#/components/schemas/ReservatorioResponse"
+            },
+            "type": "array",
+            "title": "Reservatorios"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reservatorios"
+        ],
+        "title": "EstoqueResponse"
+      },
+      "LoginRequest": {
+        "properties": {
+          "usuario": {
+            "type": "string",
+            "title": "Usuario"
+          },
+          "senha": {
+            "type": "string",
+            "title": "Senha"
+          }
+        },
+        "type": "object",
+        "required": [
+          "usuario",
+          "senha"
+        ],
+        "title": "LoginRequest"
+      },
+      "LoginResponse": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "title": "Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "LoginResponse"
+      },
+      "ManutencaoRequest": {
+        "properties": {
+          "ativar": {
+            "type": "boolean",
+            "title": "Ativar"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ativar"
+        ],
+        "title": "ManutencaoRequest"
+      },
+      "PedidoRequest": {
+        "properties": {
+          "produto_id": {
+            "type": "integer",
+            "title": "Produto Id"
+          },
+          "acucar": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Acucar"
+          }
+        },
+        "type": "object",
+        "required": [
+          "produto_id",
+          "acucar"
+        ],
+        "title": "PedidoRequest"
+      },
+      "PedidoResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "produto": {
+            "type": "string",
+            "title": "Produto"
+          },
+          "acucar": {
+            "type": "integer",
+            "title": "Acucar"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "preco": {
+            "type": "number",
+            "title": "Preco"
+          },
+          "credito_restante": {
+            "type": "number",
+            "title": "Credito Restante"
+          },
+          "previsao_termino": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Previsao Termino"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "produto",
+          "acucar",
+          "status",
+          "preco",
+          "credito_restante",
+          "previsao_termino"
+        ],
+        "title": "PedidoResponse"
+      },
+      "PedidoStatusResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "produto": {
+            "type": "string",
+            "title": "Produto"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "produto",
+          "status"
+        ],
+        "title": "PedidoStatusResponse"
+      },
+      "ProdutoResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "preco": {
+            "type": "number",
+            "title": "Preco"
+          },
+          "tempo_preparo_s": {
+            "type": "integer",
+            "title": "Tempo Preparo S"
+          },
+          "disponivel": {
+            "type": "boolean",
+            "title": "Disponivel"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nome",
+          "preco",
+          "tempo_preparo_s",
+          "disponivel"
+        ],
+        "title": "ProdutoResponse"
+      },
+      "ReabastecerRequest": {
+        "properties": {
+          "item": {
+            "type": "string",
+            "enum": [
+              "agua",
+              "cafe",
+              "leite",
+              "chocolate",
+              "acucar",
+              "copos"
+            ],
+            "title": "Item"
+          },
+          "quantidade": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Quantidade"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item",
+          "quantidade"
+        ],
+        "title": "ReabastecerRequest"
+      },
+      "RelatorioBebida": {
+        "properties": {
+          "produto": {
+            "type": "string",
+            "title": "Produto"
+          },
+          "quantidade": {
+            "type": "integer",
+            "title": "Quantidade"
+          },
+          "faturamento": {
+            "type": "number",
+            "title": "Faturamento"
+          }
+        },
+        "type": "object",
+        "required": [
+          "produto",
+          "quantidade",
+          "faturamento"
+        ],
+        "title": "RelatorioBebida"
+      },
+      "RelatorioResponse": {
+        "properties": {
+          "quantidade_total": {
+            "type": "integer",
+            "title": "Quantidade Total"
+          },
+          "faturamento_total": {
+            "type": "number",
+            "title": "Faturamento Total"
+          },
+          "por_bebida": {
+            "items": {
+              "$ref": "#/components/schemas/RelatorioBebida"
+            },
+            "type": "array",
+            "title": "Por Bebida"
+          }
+        },
+        "type": "object",
+        "required": [
+          "quantidade_total",
+          "faturamento_total",
+          "por_bebida"
+        ],
+        "title": "RelatorioResponse"
+      },
+      "ReservatorioResponse": {
+        "properties": {
+          "item": {
+            "type": "string",
+            "title": "Item"
+          },
+          "atual": {
+            "type": "integer",
+            "title": "Atual"
+          },
+          "capacidade": {
+            "type": "integer",
+            "title": "Capacidade"
+          },
+          "nivel_baixo": {
+            "type": "boolean",
+            "title": "Nivel Baixo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item",
+          "atual",
+          "capacidade",
+          "nivel_baixo"
+        ],
+        "title": "ReservatorioResponse"
+      },
+      "StatusResponse": {
+        "properties": {
+          "estado": {
+            "type": "string",
+            "title": "Estado"
+          },
+          "credito": {
+            "type": "number",
+            "title": "Credito"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estado",
+          "credito"
+        ],
+        "title": "StatusResponse"
+      },
+      "TrocoResponse": {
+        "properties": {
+          "valor_devolvido": {
+            "type": "number",
+            "title": "Valor Devolvido"
+          },
+          "credito": {
+            "type": "number",
+            "title": "Credito"
+          }
+        },
+        "type": "object",
+        "required": [
+          "valor_devolvido",
+          "credito"
+        ],
+        "title": "TrocoResponse"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}
