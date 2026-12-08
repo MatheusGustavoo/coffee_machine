@@ -1,3 +1,4 @@
+import asyncio
 import logging
 
 from fastapi import FastAPI
@@ -18,6 +19,15 @@ app = FastAPI(
     version="1.0.0",
 )
 registrar_handlers(app)
+
+_lock_requisicoes = asyncio.Lock()
+
+
+@app.middleware("http")
+async def serializar_requisicoes(request, call_next):
+    async with _lock_requisicoes:
+        return await call_next(request)
+
 
 for router in (
     produtos_router,

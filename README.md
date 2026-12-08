@@ -25,6 +25,14 @@ uv run uvicorn main:app --reload
 A aplicação fica disponível em <http://127.0.0.1:8000>. A documentação
 interativa do FastAPI fica em <http://127.0.0.1:8000/docs>.
 
+### Concorrência
+
+As requisições HTTP são serializadas por um `asyncio.Lock` local ao processo.
+Isso evita atualizações perdidas e pedidos simultâneos quando a API roda em um
+único processo Uvicorn. O bloqueio não é compartilhado entre processos ou
+réplicas; portanto, usar múltiplos workers ou instâncias exige coordenação no
+banco de dados para manter essa garantia.
+
 
 ### PostgreSQL local
 
@@ -74,6 +82,15 @@ Para executar somente os testes de integração:
 
 ```powershell
 uv run pytest -m integration --no-cov
+```
+
+O teste de concorrência também pode ser executado contra um PostgreSQL ao
+definir `TEST_DATABASE_URL` para um banco de teste; ele cria e remove um schema
+temporário exclusivo:
+
+```powershell
+$env:TEST_DATABASE_URL = "postgresql+psycopg://usuario:senha@127.0.0.1:5432/banco_teste"
+uv run pytest tests/test_concorrencia.py --no-cov
 ```
 
 
