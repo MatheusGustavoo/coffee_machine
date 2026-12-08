@@ -219,6 +219,8 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 2147483647,
+              "minimum": -2147483648,
               "title": "Id"
             }
           }
@@ -271,6 +273,8 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 2147483647,
+              "minimum": -2147483648,
               "title": "Id"
             }
           }
@@ -501,6 +505,8 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 2147483647,
+              "minimum": -2147483648,
               "title": "Id"
             }
           }
@@ -895,6 +901,8 @@
         "properties": {
           "produto_id": {
             "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": -2147483648.0,
             "title": "Produto Id"
           },
           "acucar": {

@@ -281,6 +281,49 @@ def test_pedido_inexistente_recebe_404(cliente) -> None:
 
 
 @pytest.mark.integration
+@pytest.mark.parametrize(
+    ("pedido_id", "status"),
+    [
+        (-2147483649, 400),
+        (-2147483648, 404),
+        (2147483647, 404),
+        (2147483648, 400),
+    ],
+)
+def test_id_de_pedido_respeita_o_limite_int32(cliente, pedido_id, status) -> None:
+    resposta = cliente.get(f"/pedidos/{pedido_id}")
+
+    assert resposta.status_code == status
+    if status == 400:
+        assert resposta.json()["erro"] == "DADOS_INVALIDOS"
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    ("metodo", "rota", "corpo"),
+    [
+        ("get", "/pedidos/2147483648", None),
+        ("post", "/pedidos/2147483648/cancelar", None),
+        ("put", "/operador/produtos/2147483648/preco", {"preco": 5.0}),
+        ("post", "/pedidos", {"produto_id": 2147483648, "acucar": 0}),
+    ],
+)
+def test_ids_acima_do_limite_recebem_400(
+    cliente, token, metodo, rota, corpo
+) -> None:
+    cabecalhos = (
+        {"Authorization": f"Bearer {token}"}
+        if rota.startswith("/operador/")
+        else None
+    )
+    resposta = cliente.request(metodo, rota, json=corpo, headers=cabecalhos)
+
+    assert resposta.status_code == 400
+    assert resposta.json()["erro"] == "DADOS_INVALIDOS"
+    assert "mensagem" in resposta.json()
+
+
+@pytest.mark.integration
 def test_preco_de_bebida_inexistente_recebe_404(cliente, token) -> None:
     cabecalho = {"Authorization": f"Bearer {token}"}
 
