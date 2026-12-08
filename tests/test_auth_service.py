@@ -37,6 +37,27 @@ def test_login_sem_credenciais_configuradas(monkeypatch: pytest.MonkeyPatch) -> 
         AuthService().login(LoginRequest(usuario="operador", senha="segredo"))
 
 
+def test_login_aceita_senha_com_acento(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OPERADOR_USUARIO", "operador")
+    monkeypatch.setenv("OPERADOR_SENHA", "coração")
+
+    resposta = AuthService().login(
+        LoginRequest(usuario="operador", senha="coração")
+    )
+
+    AuthService().validar(resposta.token)
+
+
+def test_login_rejeita_senha_com_acento_incorreta(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("OPERADOR_USUARIO", "operador")
+    monkeypatch.setenv("OPERADOR_SENHA", "coração")
+
+    with pytest.raises(NaoAutorizadoError):
+        AuthService().login(LoginRequest(usuario="operador", senha="coracao"))
+
+
 @pytest.mark.parametrize("token", [None, "", "token-inventado"])
 def test_token_invalido(token: str | None) -> None:
     with pytest.raises(NaoAutorizadoError):

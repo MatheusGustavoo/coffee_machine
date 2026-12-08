@@ -19,8 +19,10 @@ class AuthService:
         senha = os.getenv("OPERADOR_SENHA")
         if not usuario or not senha:
             raise NaoAutorizadoError("Credenciais do operador não configuradas.")
-        usuario_ok = secrets.compare_digest(request.usuario, usuario)
-        senha_ok = secrets.compare_digest(request.senha, senha)
+        usuario_ok = secrets.compare_digest(
+            request.usuario.encode(), usuario.encode()
+        )
+        senha_ok = secrets.compare_digest(request.senha.encode(), senha.encode())
         if not (usuario_ok and senha_ok):
             raise NaoAutorizadoError("Usuário ou senha inválidos.")
         token = secrets.token_urlsafe(32)

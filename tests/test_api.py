@@ -134,6 +134,23 @@ def test_login_com_senha_errada_recebe_401(cliente, monkeypatch) -> None:
 
 
 @pytest.mark.integration
+def test_login_com_senha_com_acento(cliente, monkeypatch) -> None:
+    monkeypatch.setenv("OPERADOR_USUARIO", "operador")
+    monkeypatch.setenv("OPERADOR_SENHA", "coração")
+
+    correto = cliente.post(
+        "/operador/login", json={"usuario": "operador", "senha": "coração"}
+    )
+    incorreto = cliente.post(
+        "/operador/login", json={"usuario": "operador", "senha": "coracao"}
+    )
+
+    assert correto.status_code == 200
+    assert "token" in correto.json()
+    assert incorreto.status_code == 401
+
+
+@pytest.mark.integration
 def test_operador_com_token_consulta_o_estoque(cliente, token) -> None:
     resposta = cliente.get("/operador/estoque", headers={"Authorization": f"Bearer {token}"})
 
