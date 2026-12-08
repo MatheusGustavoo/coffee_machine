@@ -1,6 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
+from src.dto.operador_dto import AlterarPrecoRequest
 from src.dto.pedido_dto import PedidoRequest
 
 
@@ -48,3 +49,18 @@ def test_dinheiro_aceita_numero_no_json_de_entrada() -> None:
 
     assert CreditoRequest.model_validate_json('{"valor": 0.5}').valor == Decimal("0.5")
     assert CreditoRequest.model_validate_json('{"valor": 10.00}').valor == Decimal("10")
+
+
+@pytest.mark.parametrize("preco", ["0.01", "99999999.99"])
+def test_dto_aceita_preco_dentro_dos_limites(preco: str) -> None:
+    from decimal import Decimal
+
+    assert AlterarPrecoRequest(preco=Decimal(preco)).preco == Decimal(preco)
+
+
+@pytest.mark.parametrize("preco", ["0.001", "100000000"])
+def test_dto_rejeita_preco_fora_dos_limites(preco: str) -> None:
+    from decimal import Decimal
+
+    with pytest.raises(ValidationError):
+        AlterarPrecoRequest(preco=Decimal(preco))

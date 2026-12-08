@@ -1,3 +1,4 @@
+from decimal import Decimal
 from pydantic import BaseModel, Field
 from typing import Literal
 
@@ -29,7 +30,12 @@ class ReabastecerRequest(BaseModel):
 
 
 class AlterarPrecoRequest(BaseModel):
-    preco: Dinheiro = Field(gt=0)
+    preco: Dinheiro = Field(
+        ge=Decimal("0.01"),
+        le=Decimal("99999999.99"),
+        multiple_of=Decimal("0.01"),
+        decimal_places=2,
+    )
 
 
 class ManutencaoRequest(BaseModel):

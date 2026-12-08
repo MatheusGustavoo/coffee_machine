@@ -468,7 +468,9 @@ components:
         preco:
           anyOf:
           - type: number
-            exclusiveMinimum: 0.0
+            multipleOf: 0.01
+            maximum: 99999999.99
+            minimum: 0.01
           - type: string
             pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
           title: Preco

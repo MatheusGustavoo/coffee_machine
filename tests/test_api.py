@@ -262,6 +262,19 @@ def test_validacoes_do_operador(cliente, token) -> None:
 
 
 @pytest.mark.integration
+@pytest.mark.parametrize("preco", [0.001, 100000000])
+def test_preco_fora_da_precisao_ou_capacidade_recebe_400(cliente, token, preco) -> None:
+    resposta = cliente.put(
+        "/operador/produtos/1/preco",
+        json={"preco": preco},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert resposta.status_code == 400
+    assert resposta.json()["erro"] == "DADOS_INVALIDOS"
+
+
+@pytest.mark.integration
 def test_pedido_inexistente_recebe_404(cliente) -> None:
     assert cliente.get("/pedidos/99").status_code == 404
     assert cliente.post("/pedidos/99/cancelar").status_code == 404
