@@ -97,6 +97,7 @@ uv run pytest tests/test_concorrencia.py --no-cov
 ## Arquitetura
 
 ```text
+
 main.py
 └── FastAPI
     ├── routes/produtos_route.py
@@ -115,6 +116,55 @@ Persistência
 ├── repository/ (consultas e gravações)
 ├── models/ (Produto, Pedido, Estoque e Maquina)
 └── database/ (Base, engine, sessão, transação e seed inicial)
+```
+```mermaid
+flowchart TB
+    Cliente([Cliente / Operador<br/>Swagger, Bruno, HTTP])
+
+    subgraph API["API (FastAPI)"]
+        direction TB
+        Main["main.py<br/>app + registrar_handlers"]
+        subgraph Routers["routes/"]
+            Produtos["produtos_route<br/>/produtos"]
+            Status["status_route<br/>/status"]
+            Credito["credito_route<br/>/credito"]
+            Troco["troco_route<br/>/troco"]
+            Pedidos["pedidos_route<br/>/pedidos"]
+            Operador["operador_route<br/>/operador"]
+        end
+        Seguranca["seguranca.py<br/>exigir_operador (Bearer)"]
+        Handlers["excessoes/handlers.py<br/>ErroDominio e validação"]
+    end
+
+    subgraph Dominio["Regras de negócio"]
+        direction TB
+        Services["services/<br/>Auth, Crédito, Estoque, Máquina,<br/>Pedido, Produto, Relatório"]
+        DTO["dto/<br/>Request e Response"]
+        Excecoes["excessoes/<br/>ErroDominio e derivadas"]
+    end
+
+    subgraph Persistencia["Persistência"]
+        direction TB
+        Repos["repository/<br/>Produto, Pedido, Estoque, Máquina"]
+        Models["models/<br/>Produto, Pedido, Estoque, Maquina"]
+        DB["database/<br/>engine, sessão, transação, init_db"]
+    end
+
+    Postgres[("PostgreSQL 16<br/>Docker Compose")]
+
+    Cliente -->|HTTP / JSON| Main
+    Main --> Routers
+    Operador -.->|Depends| Seguranca
+    Seguranca --> Services
+    Routers --> DTO
+    Routers --> Services
+    Services --> Repos
+    Services -.->|lança| Excecoes
+    Excecoes -.->|convertidas em HTTP| Handlers
+    Repos --> Models
+    Repos --> DB
+    Models --> DB
+    DB --> Postgres
 ```
 
 ### API e fluxo da aplicação
