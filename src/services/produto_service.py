@@ -9,7 +9,6 @@ from src.excessoes.excessoes import PrecoInvalidoError, ProdutoNaoEncontradoErro
 from src.models.produto_model import Produto
 from src.repository.produto_repository import ProdutoRepository
 from src.services.estoque_service import Estoque
-from src.services.maquina_service import Maquina
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +40,6 @@ class ProdutoService:
         return self._para_response(produto)
 
     def _atualizar_preco(self, produto: Produto, novo_preco: Decimal) -> None:
-        Maquina.atualizada(self._db).exigir_manutencao()
         self._validar_preco(novo_preco)
         with transacao(self._db):
             produto.preco = novo_preco

@@ -270,11 +270,22 @@ def test_pedido_inexistente_recebe_404(cliente) -> None:
 @pytest.mark.integration
 def test_preco_de_bebida_inexistente_recebe_404(cliente, token) -> None:
     cabecalho = {"Authorization": f"Bearer {token}"}
-    cliente.post("/operador/manutencao", json={"ativar": True}, headers=cabecalho)
 
     resposta = cliente.put("/operador/produtos/99/preco", json={"preco": 5.0}, headers=cabecalho)
 
     assert resposta.status_code == 404
+
+
+@pytest.mark.integration
+def test_operador_altera_preco_com_maquina_pronta(cliente, token) -> None:
+    resposta = cliente.put(
+        "/operador/produtos/1/preco",
+        json={"preco": 5.25},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert resposta.status_code == 200
+    assert resposta.json()["preco"] == 5.25
 
 
 @pytest.mark.integration

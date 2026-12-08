@@ -4,7 +4,6 @@ import pytest
 from sqlalchemy import select
 
 from src.excessoes.excessoes import (
-    MaquinaIndisponivelError,
     PrecoInvalidoError,
     ProdutoNaoEncontradoError,
 )
@@ -59,9 +58,10 @@ def test_obter_produto_inexistente(db) -> None:
         ProdutoService(db).obter(99)
 
 
-def test_atualizar_preco_exige_manutencao(db) -> None:
-    with pytest.raises(MaquinaIndisponivelError):
-        ProdutoService(db).atualizar_preco_por_id(1, Decimal("5.00"))
+def test_atualizar_preco_nao_exige_manutencao(db) -> None:
+    resposta = ProdutoService(db).atualizar_preco_por_id(1, Decimal("5.00"))
+
+    assert resposta.preco == Decimal("5.00")
 
 
 def test_atualizar_preco_em_manutencao(db) -> None:
